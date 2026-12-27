@@ -280,6 +280,16 @@ public final class TouchpadConnection implements Closeable {
         }
     }
 
+    /**
+     * Lets go of Ctrl, Shift, Alt and Win on the PC now. A held mouse button stays (a drag goes on). An older PocketPC on
+     * the PC never holds them, so it isn't asked.
+     */
+    public void releaseModifiers() {
+        if (supports("modifiers")) {
+            enqueue(new JSONObject().put("t", "release").put("what", "modifiers"));
+        }
+    }
+
     /** Lets go of every held button, here and on the PC. */
     public void releaseAll() {
         synchronized (lock) {

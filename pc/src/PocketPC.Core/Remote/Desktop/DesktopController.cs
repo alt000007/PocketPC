@@ -215,18 +215,8 @@ public sealed class DesktopController : IDisposable
                 name ??= app.Name;
                 break;
             case "file":
-                if (!LauncherTargets.IsLocalPath(target))
-                {
-                    return Task.FromResult(RemoteReply.Fail("not_a_local_path"));
-                }
-
-                if (!_backend.PathExists(target))
-                {
-                    return Task.FromResult(RemoteReply.Fail("not_found", 404));
-                }
-
-                name ??= Path.GetFileNameWithoutExtension(target.Replace('\\', '/').TrimEnd('/'));
-                break;
+                // Only at the PC itself (PinFile), so a phone can't look for files here or have any program run.
+                return Task.FromResult(RemoteReply.Fail("files_at_pc_only", 403));
             default:
                 throw new RemoteArgumentException("kind");
         }

@@ -49,8 +49,6 @@ public sealed class SimulatedDesktop : IDesktopBackend
     public IReadOnlyList<InstalledApp> Apps() =>
         [new("Example.Notepad!App", "Notepad"), new("Example.Calculator!App", "Calculator"), new("C:\\Program Files\\obs-studio\\obs64.exe", "OBS Studio")];
 
-    public bool PathExists(string path) => path.StartsWith(@"C:\Users\Public\", StringComparison.OrdinalIgnoreCase);
-
     public string? Open(LauncherItem item)
     {
         Opened.Add(item.Kind + ":" + item.Target);

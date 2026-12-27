@@ -90,7 +90,7 @@ actions; this document lists them as they arrive.
 | `windows.activate` | `{"id":"…"}` (from the list) | `{"inFront":true}` | shortcuts |
 | `launcher.list` | none | `{"items":[{"id":"…","kind":"app" \| "website" \| "file","name":"…","target":"…"}]}` | shortcuts |
 | `launcher.apps` | none | `{"apps":[{"id":"…","name":"…"}]}`: the Start menu's apps | shortcuts |
-| `launcher.add` | `{"kind":"app" \| "website" \| "file","target":"…","name"?:"…"}` | `{"item":{…}}`. Risky action | shortcuts |
+| `launcher.add` | `{"kind":"app" \| "website","target":"…","name"?:"…"}` (files are pinned at the PC, in the tray menu) | `{"item":{…}}`. Risky action | shortcuts |
 | `launcher.remove` / `launcher.open` | `{"id":"…"}` | none / `{"opened":"…"}` | shortcuts |
 | `pointer.size` | `{"size":1-15}` (Windows' own pointer slider; 1 = the person's own size) | `{"size":4}` | shortcuts |
 | `settings.reset` | `{"scope":"input" \| "everything","forgetPairing"?:bool}` | `{"restart":true \| false}`: whether PocketPC restarts for it | step 11 |
@@ -146,7 +146,7 @@ command log gets a line `PC (countdown) | - | power.shutdown | done (asked by Pi
 - `clipboard_empty`, `clipboard_not_text`, `clipboard_busy` (409), and `clipboard_private` (409): the program that copied it
   marked it as private, as password managers do
 - `window_gone` (404), `not_applied` (409): Windows didn't bring it to the front, or didn't take the pointer size
-- `not_a_website`, `not_a_local_path` (400): only `http`/`https`, and only full paths on the PC's own drives
+- `not_a_website` (400): only `http`/`https`; `files_at_pc_only` (403): a phone can't pin a file
 - `not_found` (404), `launcher_full` (409, 60 at most), `not_opened` (409, `detail` says why)
 - `not_controlling` (409): a bigger pointer while no phone streams or has the touchpad open
 - the touchpad's reasons (`phone_input_off`, `safe_mode`; for opening and bringing to the front also `local_input`)
@@ -673,7 +673,7 @@ Phone → PC:
 | `char` | `c` (one character) | The key for it on the PC's keyboard layout, for a letter typed with a modifier on. Logged without the letter |
 | `key` | `k`: `enter`, `esc`, `tab`, `alt+tab`, `win`, `ctrl+c`, `ctrl+shift+esc`, `f5`, … | A key or shortcut. `ctrl+alt+del` is refused (`error: ctrl_alt_del`): Windows only takes it from the real keyboard |
 | `text` | `s` (≤ 400 characters) | Types text (Unicode, whatever the PC's keyboard layout). Logged by length only |
-| `release` | | Let go of everything |
+| `release` | `what`: `modifiers`, or left out | Let go of everything; with `modifiers`, only of Ctrl, Shift, Alt and Win, so a drag goes on (no `released` answer) |
 | `ping` | `i` | Every 500 ms (1 s on mobile data); answered with `pong` |
 
 `scroll`, `click`, `button`, `key` and `char` may carry `m` (a list: `ctrl`, `shift`, `alt`, `win`): held on the PC just around

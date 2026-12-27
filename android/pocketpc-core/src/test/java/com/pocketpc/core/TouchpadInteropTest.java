@@ -199,8 +199,24 @@ class TouchpadInteropTest {
             events.awaitStatus(s -> s.reaching);
             pad.key("tab", with(true, StickyModifiers.Modifier.ALT));
             awaitPc(s -> s.getInt("heldKeys") == 1);
-            pad.releaseAll();
+            pad.releaseModifiers();
             awaitPc(s -> s.getInt("heldKeys") == 0, 1_000);
+        }
+    }
+
+    @Test
+    void closingThePanelKeepsADragGoing() throws Exception {
+        Recorder events = new Recorder();
+        try (TouchpadConnection pad = client.openTouchpad(events, false)) {
+            events.awaitStatus(s -> s.reaching);
+            pad.button(TouchpadConnection.Button.LEFT, true, with(true, StickyModifiers.Modifier.CTRL)); // Hold, with Ctrl locked
+            awaitPc(s -> held(s, "left") && s.getInt("heldKeys") == 1);
+            pad.releaseModifiers();
+            awaitPc(s -> held(s, "left") && s.getInt("heldKeys") == 0, 1_000);
+            assertTrue(pad.isHeld(TouchpadConnection.Button.LEFT));
+
+            pad.button(TouchpadConnection.Button.LEFT, false); // the drop is the person's
+            awaitPc(s -> s.getJSONArray("heldButtons").length() == 0 && count(s, "left up") == 1);
         }
     }
 

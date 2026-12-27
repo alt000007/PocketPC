@@ -383,6 +383,12 @@ public sealed class TouchpadSession
 
             case "release":
             {
+                if (message.TryGetProperty("what", out var what) && what.ValueKind == JsonValueKind.String && what.GetString() == "modifiers")
+                {
+                    LetGoOfModifiers("phone asked");
+                    return "ok";
+                }
+
                 var released = ReleaseAll("phone asked");
                 replies.Add(new { t = "released", what = released, why = "asked" });
                 return "ok";
@@ -525,6 +531,22 @@ public sealed class TouchpadSession
                 _modifiers.RemoveAt(i);
             }
         }
+    }
+
+    /// <summary>
+    /// The shortcuts panel closed or the last modifier was switched off: Ctrl, Shift, Alt and Win go up now. A held mouse
+    /// button stays, so a drag isn't dropped where the pointer happens to be.
+    /// </summary>
+    private void LetGoOfModifiers(string why)
+    {
+        if (_modifiers.Count == 0)
+        {
+            return;
+        }
+
+        var released = string.Join(", ", _modifiers.Select(m => KeyCombos.ModifierName(m) + " key"));
+        ReleaseModifiers();
+        _log("input.release", why + ": let go of " + released);
     }
 
     /// <summary>A locked modifier with nothing done for a moment is let go of; the next key or click presses it again.</summary>
