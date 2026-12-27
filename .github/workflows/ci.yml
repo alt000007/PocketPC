@@ -253,7 +253,7 @@ jobs:
           if ($r.pointer.after -ne $r.pointer.original) { Write-Error 'The pointer size was not put back'; exit 1 }
           if ($r.notepad.ran) {
             $n = $r.notepad
-            foreach ($check in 'front', 'typedRight', 'copiedRight', 'cutLeftNothing', 'pastedTwice', 'undoChanged', 'editedRight', 'closed') {
+            foreach ($check in 'front', 'typedRight', 'copiedRight', 'cutLeftNothing', 'cutEveryRound', 'pastedTwice', 'undoChanged', 'editedRight', 'closed') {
               if (-not $n.$check) { Write-Error "Notepad: '$check' failed"; exit 1 }
             }
             if (@($n.heldAfter).Count -gt 0) { Write-Error 'A modifier key stayed down after the shortcuts'; exit 1 }
