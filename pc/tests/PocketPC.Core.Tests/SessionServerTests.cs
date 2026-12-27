@@ -308,8 +308,8 @@ public sealed class SessionServerTests : IAsyncLifetime
             socket.Abort();
         }
 
-        await WaitUntil(() => _pc.HeldButtons.Count == 0 && _remote.Touchpad!.OpenSessions == 0);
-        Assert.Equal(0, _gate.Open);
+        // The PC lets go first, then counts the session as closed, then stops watching the real mouse and keyboard.
+        await WaitUntil(() => _pc.HeldButtons.Count == 0 && _remote.Touchpad!.OpenSessions == 0 && Volatile.Read(ref _gate.Open) == 0);
         var log = File.ReadAllText(_log.FilePath);
         Assert.Contains("input.touchpad | opened", log);
         Assert.Contains("let go of left button", log);
@@ -366,7 +366,7 @@ public sealed class SessionServerTests : IAsyncLifetime
             socket.Abort();
         }
 
-        await WaitUntil(() => _remote.Touchpad!.OpenSessions == 0);
+        await WaitUntil(() => !_remote.Touchpad!.IsOpenFor(deviceId));
         Assert.Equal("fresh_unlock_required", await ErrorOf(await Command(client, "windows.list")));
         Assert.Equal(HttpStatusCode.OK, (await Command(client, "clipboard.set", new { text = "x" })).StatusCode);
     }
