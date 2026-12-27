@@ -28,9 +28,6 @@ public interface IDesktopBackend
 
     IReadOnlyList<InstalledApp> Apps();
 
-    /// <summary>Whether this file or folder exists on the PC.</summary>
-    bool PathExists(string path);
-
     /// <summary>Opens a pinned item as the signed-in person would. Null when it opened, else why not.</summary>
     string? Open(LauncherItem item);
 

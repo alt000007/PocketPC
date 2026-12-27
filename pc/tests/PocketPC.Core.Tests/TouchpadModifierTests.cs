@@ -109,6 +109,25 @@ public sealed class TouchpadModifierTests
         Assert.Equal(["key 11 down", "left down", "move 50 0", "left up", "key 11 up"], _pc.Events);
     }
 
+    [Fact]
+    public void Switching_the_modifiers_off_keeps_the_drag()
+    {
+        var session = NewSession();
+        Send(session, new { t = "button", b = "left", down = true, m = new[] { "ctrl" }, keep = true });
+        var replies = Send(session, new { t = "release", what = "modifiers" });
+        Assert.Empty(session.HeldModifiers);
+        Assert.Equal([PointerButton.Left], session.Held);
+        Assert.DoesNotContain(replies, r => r.GetProperty("t").GetString() == "released"); // the phone would forget the button
+        Assert.Contains("input.release | phone asked: let go of ctrl key", _log);
+
+        Send(session, new { t = "move", dx = 50, dy = 0 });
+        Send(session, new { t = "button", b = "left", down = false });
+        Assert.Equal(["key 11 down", "left down", "key 11 up", "move 50 0", "left up"], _pc.Events);
+
+        Send(session, new { t = "release", what = "modifiers" }); // nothing held: nothing happens
+        Assert.Equal(5, _pc.Events.Count);
+    }
+
     [Theory]
     [InlineData("connection")]
     [InlineData("quiet")]

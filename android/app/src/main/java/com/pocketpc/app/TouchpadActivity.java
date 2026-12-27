@@ -416,12 +416,16 @@ public class TouchpadActivity extends Activity {
         connect();
     }
 
-    /** Another app, a dialog over the screen, the screen going off: Ctrl, Shift, Alt and Win go off. */
+    /** Another app, a dialog over the screen, the screen going off: Ctrl, Shift, Alt and Win go off, and nothing stays held. */
     @Override
     protected void onPause() {
         super.onPause();
         panel.letGo();
         input.reset();
+        TouchpadConnection t = touchpad;
+        if (t != null) {
+            t.releaseAll(); // also Left, Middle or Right still under a finger
+        }
     }
 
     @Override
@@ -974,7 +978,7 @@ public class TouchpadActivity extends Activity {
             public void releaseModifiers() {
                 TouchpadConnection t = touchpad;
                 if (t != null) {
-                    t.releaseAll();
+                    t.releaseModifiers(); // not the mouse buttons: Hold and a drag go on
                 }
             }
 

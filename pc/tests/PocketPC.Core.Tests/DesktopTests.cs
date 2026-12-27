@@ -144,7 +144,7 @@ public sealed class DesktopTests : IDisposable
     {
         Assert.True((await Run("launcher.add", new { kind = "website", target = "www.youtube.com/feed" })).IsOk);
         Assert.True((await Run("launcher.add", new { kind = "app", target = "Example.Notepad!App" })).IsOk);
-        Assert.True((await Run("launcher.add", new { kind = "file", target = @"C:\Users\Public\Notes.txt", name = "My notes" })).IsOk);
+        Assert.NotNull(_desktop.PinFile(@"C:\Users\Public\My notes.txt")); // chosen at the PC
         Assert.True((await Run("launcher.add", new { kind = "app", target = "Example.Notepad!App" })).IsOk); // already there
 
         var reloaded = new LauncherStore(_dir.Paths.Launcher).Items;
@@ -163,14 +163,22 @@ public sealed class DesktopTests : IDisposable
     [InlineData("website", "file:///C:/Windows/System32/cmd.exe", "not_a_website")]
     [InlineData("website", "ms-settings://x", "not_a_website")]
     [InlineData("website", "javascript:alert(1)", "not_a_website")]
-    [InlineData("file", @"\\server\share\run.exe", "not_a_local_path")]
-    [InlineData("file", @"\\?\C:\x.exe", "not_a_local_path")]
-    [InlineData("file", @"C:\Users\Public\..\..\Windows\x.exe", "not_a_local_path")]
-    [InlineData("file", @"C:\Missing\file.txt", "not_found")]
+    [InlineData("file", @"C:\Users\Public\Notes.txt", "files_at_pc_only")]
+    [InlineData("file", @"C:\Windows\System32\cmd.exe", "files_at_pc_only")]
     [InlineData("app", "Made.Up!App", "not_found")]
-    public async Task Launcher_refuses_what_isnt_an_app_file_or_website(string kind, string target, string error)
+    public async Task A_phone_pins_only_websites_and_start_menu_apps(string kind, string target, string error)
     {
         Assert.Equal(error, (await Run("launcher.add", new { kind, target })).Error);
+        Assert.Empty(_desktop.Launcher.Items);
+    }
+
+    [Theory]
+    [InlineData(@"\\server\share\run.exe")]
+    [InlineData(@"\\?\C:\x.exe")]
+    [InlineData(@"C:\Users\Public\..\..\Windows\x.exe")]
+    public void Files_pinned_at_the_pc_are_on_its_own_drives(string path)
+    {
+        Assert.Null(_desktop.PinFile(path));
         Assert.Empty(_desktop.Launcher.Items);
     }
 

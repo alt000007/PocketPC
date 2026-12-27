@@ -302,6 +302,7 @@ has, such as F13 to F24. Then make a shortcut for each here, only for OBS Studio
   stays down 1.2 s longer, so Alt locked and Tab, Tab, Tab walks through the windows.
 - **They go off by themselves**, on the phone and on the PC, when you close the panel, when the app leaves the front and when the
   connection drops. The PC also lets go on its own ([Nothing stays held](#touchpad-the-phone-as-the-pcs-mouse-and-keyboard)).
+- **A drag goes on** when you close the panel or switch them off on the touchpad (**Hold** too). It just goes on without them.
 
 ## Text, clipboard, windows and launcher
 - **✎ Text** opens a box to write or dictate a sentence, then **Send** types it on the PC, accents and emoji included. **⏎** sends

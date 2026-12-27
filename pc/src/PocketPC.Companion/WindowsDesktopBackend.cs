@@ -181,8 +181,6 @@ internal sealed class WindowsDesktopBackend : IDesktopBackend
         }
     }
 
-    public bool PathExists(string path) => File.Exists(path) || Directory.Exists(path);
-
     public string? Open(LauncherItem item)
     {
         if (!LauncherTargets.IsAllowed(item.Kind, item.Target))
@@ -190,7 +188,7 @@ internal sealed class WindowsDesktopBackend : IDesktopBackend
             return "not allowed";
         }
 
-        if (item.Kind == "file" && !PathExists(item.Target))
+        if (item.Kind == "file" && !File.Exists(item.Target) && !Directory.Exists(item.Target))
         {
             return "the file isn't there any more";
         }
